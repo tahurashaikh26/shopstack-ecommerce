@@ -1,4 +1,4 @@
-package com.tahura.ecommerce.Controller;
+package com.tahura.ecommerce.controller;
 
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
