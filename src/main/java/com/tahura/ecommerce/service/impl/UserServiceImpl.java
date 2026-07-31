@@ -2,6 +2,7 @@ package com.tahura.ecommerce.service.impl;
 
 import com.tahura.ecommerce.dto.LoginRequest;
 import com.tahura.ecommerce.dto.LoginResponse;
+import com.tahura.ecommerce.entity.Role;
 import com.tahura.ecommerce.exception.InvalidCredentialsException;
 import com.tahura.ecommerce.security.JwtService;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -39,10 +40,10 @@ public class UserServiceImpl implements UserService {
 
         user.setName(request.getName());
         user.setEmail(request.getEmail());
-        user.setPassword(
-                passwordEncoder.encode(request.getPassword())
-        );
-        user.setRole(request.getRole());
+        user.setPassword(passwordEncoder.encode(request.getPassword()));
+        user.setRole(Role.CUSTOMER);   // Default role
+
+        userRepository.save(user);
 
         User savedUser = userRepository.save(user);
 

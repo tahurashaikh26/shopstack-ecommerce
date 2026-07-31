@@ -6,6 +6,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 
@@ -24,11 +25,11 @@ public class OrderItem {
     @JoinColumn(name="order_id")
     private OrderEntity order;
 
-    @ManyToOne
-    @JoinColumn(name="product_id")
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "product_id")
     private Product product;
 
     private Integer quantity;
 
-    private Double price;
+    private BigDecimal price;
 }

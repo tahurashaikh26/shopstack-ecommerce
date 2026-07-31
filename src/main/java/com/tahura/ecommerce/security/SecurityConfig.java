@@ -50,6 +50,33 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/categories/**")
                         .authenticated()
 
+
+                        // Product APIs
+
+                        .requestMatchers(HttpMethod.GET, "/api/products/**")
+                        .permitAll()
+
+                        .requestMatchers(HttpMethod.POST, "/api/products/**")
+                        .hasRole("ADMIN")
+
+                        .requestMatchers(HttpMethod.PUT, "/api/products/**")
+                        .hasRole("ADMIN")
+
+                        .requestMatchers(HttpMethod.DELETE, "/api/products/**")
+                        .hasRole("ADMIN")
+
+                        .requestMatchers(
+                                "/",
+                                "/api/users/register",
+                                "/api/users/login",
+                                "/api/products/**",
+                                "/api/categories/**",
+                                "/api/cart/**",
+                                "/api/orders/**",
+                                "/swagger-ui/**",
+                                "/v3/api-docs/**"
+                        ).permitAll()
+
                         // Everything else
                         .anyRequest()
                         .authenticated()

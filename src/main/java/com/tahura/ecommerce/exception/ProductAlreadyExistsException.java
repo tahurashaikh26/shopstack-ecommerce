@@ -1,4 +1,8 @@
 package com.tahura.ecommerce.exception;
 
-public class ProductAlreadyExistException {
+public class ProductAlreadyExistsException extends RuntimeException {
+
+    public ProductAlreadyExistsException(String message) {
+        super(message);
+    }
 }
