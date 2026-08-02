@@ -9,8 +9,13 @@ import com.tahura.ecommerce.repository.*;
 import com.tahura.ecommerce.service.OrderService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import jakarta.transaction.Transactional;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -26,19 +31,24 @@ public class OrderServiceImpl implements OrderService {
     private final ProductRepository productRepository;
     private final UserRepository userRepository;
 
-    @Override
-    @Transactional
-    public OrderResponse placeOrder(OrderRequest request) {
+    private User getCurrentUser() {
 
-        System.out.println("===== PLACE ORDER START =====");
-        System.out.println("Request UserId: " + request.getUserId());
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
 
-        // Fetch user
-        User user = userRepository.findById(request.getUserId())
+        String email = authentication.getName();
+
+        return userRepository.findByEmail(email)
                 .orElseThrow(() ->
                         new ResourceNotFoundException("User not found"));
+    }
 
-        System.out.println("User Found: " + user.getEmail());
+    @Override
+    @Transactional
+    public OrderResponse placeOrder() {
+
+        // Fetch user
+        User user = getCurrentUser();
 
         // Fetch cart
         Cart cart = cartRepository.findByUser(user)
@@ -140,17 +150,24 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
-    public List<OrderResponse> getOrdersByUser(Long userId) {
+    public Page<OrderResponse> getOrdersByUser(
+            int page,
+            int size,
+            String sortBy,
+            String direction) {
 
-        User user = userRepository.findById(userId)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("User not found"));
+        User currentUser = getCurrentUser();
 
-        List<OrderEntity> orders = orderRepository.findByUserId(user.getId());
+        Sort sort = direction.equalsIgnoreCase("desc")
+                ? Sort.by(sortBy).descending()
+                : Sort.by(sortBy).ascending();
 
-        return orders.stream()
-                .map(this::mapToOrderResponse)
-                .toList();
+        Pageable pageable = PageRequest.of(page, size, sort);
+
+        Page<OrderEntity> orders =
+                orderRepository.findByUserId(currentUser.getId(), pageable);
+
+        return orders.map(this::mapToOrderResponse);
     }
 
     @Override

@@ -33,55 +33,46 @@ public class SecurityConfig {
 
                         // Public APIs
                         .requestMatchers(
-                                "/api/users/register",
-                                "/api/users/login"
-                        ).permitAll()
-
-                        // Category APIs
-                        .requestMatchers(HttpMethod.POST, "/api/categories/**")
-                        .hasRole("ADMIN")
-
-                        .requestMatchers(HttpMethod.PUT, "/api/categories/**")
-                        .hasRole("ADMIN")
-
-                        .requestMatchers(HttpMethod.DELETE, "/api/categories/**")
-                        .hasRole("ADMIN")
-
-                        .requestMatchers(HttpMethod.GET, "/api/categories/**")
-                        .authenticated()
-
-
-                        // Product APIs
-
-                        .requestMatchers(HttpMethod.GET, "/api/products/**")
-                        .permitAll()
-
-                        .requestMatchers(HttpMethod.POST, "/api/products/**")
-                        .hasRole("ADMIN")
-
-                        .requestMatchers(HttpMethod.PUT, "/api/products/**")
-                        .hasRole("ADMIN")
-
-                        .requestMatchers(HttpMethod.DELETE, "/api/products/**")
-                        .hasRole("ADMIN")
-
-                        .requestMatchers(
                                 "/",
                                 "/api/users/register",
                                 "/api/users/login",
-                                "/api/products/**",
-                                "/api/categories/**",
-                                "/api/cart/**",
-                                "/api/orders/**",
                                 "/swagger-ui/**",
                                 "/v3/api-docs/**"
                         ).permitAll()
+
+                        // Public Read APIs
+                        .requestMatchers(HttpMethod.GET,
+                                "/api/products/**",
+                                "/api/categories/**")
+                        .permitAll()
+
+                        // Admin APIs
+                        .requestMatchers(HttpMethod.POST,
+                                "/api/products/**",
+                                "/api/categories/**")
+                        .hasRole("ADMIN")
+
+                        .requestMatchers(HttpMethod.PUT,
+                                "/api/products/**",
+                                "/api/categories/**")
+                        .hasRole("ADMIN")
+
+                        .requestMatchers(HttpMethod.DELETE,
+                                "/api/products/**",
+                                "/api/categories/**")
+                        .hasRole("ADMIN")
+
+                        // Customer APIs
+                        .requestMatchers("/api/cart/**")
+                        .hasRole("CUSTOMER")
+
+                        .requestMatchers("/api/orders/**")
+                        .hasRole("CUSTOMER")
 
                         // Everything else
                         .anyRequest()
                         .authenticated()
                 )
-
                 .addFilterBefore(jwtAuthenticationFilter,
                         UsernamePasswordAuthenticationFilter.class);
 

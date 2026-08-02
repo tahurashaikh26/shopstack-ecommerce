@@ -6,15 +6,12 @@ import com.tahura.ecommerce.entity.Role;
 import com.tahura.ecommerce.exception.InvalidCredentialsException;
 import com.tahura.ecommerce.security.JwtService;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import com.tahura.ecommerce.dto.LoginRequest;
-import com.tahura.ecommerce.dto.LoginResponse;
 import com.tahura.ecommerce.dto.UserRequest;
 import com.tahura.ecommerce.dto.UserResponse;
 import com.tahura.ecommerce.entity.User;
 import com.tahura.ecommerce.exception.EmailAlreadyExistException;
 import com.tahura.ecommerce.repository.UserRepository;
 import com.tahura.ecommerce.service.UserService;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -42,8 +39,6 @@ public class UserServiceImpl implements UserService {
         user.setEmail(request.getEmail());
         user.setPassword(passwordEncoder.encode(request.getPassword()));
         user.setRole(Role.CUSTOMER);   // Default role
-
-        userRepository.save(user);
 
         User savedUser = userRepository.save(user);
 

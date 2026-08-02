@@ -6,6 +6,6 @@ import lombok.Setter;
 @Getter
 @Setter
 public class OrderRequest {
-
-    private Long userId;
+    // Empty for now.
+    // Later we can add shipping address, payment method, etc.
 }

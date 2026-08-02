@@ -10,7 +10,11 @@ import com.tahura.ecommerce.repository.CategoryRepository;
 import com.tahura.ecommerce.repository.ProductRepository;
 import com.tahura.ecommerce.service.ProductService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 
 import java.util.List;
 
@@ -56,22 +60,22 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public List<ProductResponse> getAllProducts() {
+    public Page<ProductResponse> getAllProducts(
+            int page,
+            int size,
+            String sortBy,
+            String direction) {
 
-        return productRepository.findAll()
-                .stream()
-                .map(product -> ProductResponse.builder()
-                        .id(product.getId())
-                        .name(product.getName())
-                        .description(product.getDescription())
-                        .price(product.getPrice())
-                        .stock(product.getStock())
-                        .imageUrl(product.getImageUrl())
-                        .categoryId(product.getCategory().getId())
-                        .categoryName(product.getCategory().getName())
-                        .build())
-                .toList();
+        Sort sort = direction.equalsIgnoreCase("desc")
+                ? Sort.by(sortBy).descending()
+                : Sort.by(sortBy).ascending();
+
+        Page<Product> products = productRepository.findAll(
+                PageRequest.of(page, size, sort));
+
+        return products.map(this::mapToResponse);
     }
+
 
     @Override
     public ProductResponse getProductById(Long id) {
@@ -79,6 +83,20 @@ public class ProductServiceImpl implements ProductService {
         Product product = productRepository.findById(id)
                 .orElseThrow(() ->
                         new ResourceNotFoundException("Product not found with id: " + id));
+
+        return ProductResponse.builder()
+                .id(product.getId())
+                .name(product.getName())
+                .description(product.getDescription())
+                .price(product.getPrice())
+                .stock(product.getStock())
+                .imageUrl(product.getImageUrl())
+                .categoryId(product.getCategory().getId())
+                .categoryName(product.getCategory().getName())
+                .build();
+    }
+
+    private ProductResponse mapToResponse(Product product) {
 
         return ProductResponse.builder()
                 .id(product.getId())
@@ -143,34 +161,29 @@ public class ProductServiceImpl implements ProductService {
 
         return productRepository.findByCategoryId(categoryId)
                 .stream()
-                .map(product -> ProductResponse.builder()
-                        .id(product.getId())
-                        .name(product.getName())
-                        .description(product.getDescription())
-                        .price(product.getPrice())
-                        .stock(product.getStock())
-                        .imageUrl(product.getImageUrl())
-                        .categoryId(product.getCategory().getId())
-                        .categoryName(product.getCategory().getName())
-                        .build())
+                .map(this::mapToResponse)
                 .toList();
     }
 
     @Override
-    public List<ProductResponse> searchProducts(String keyword) {
+    public Page<ProductResponse> searchProducts(
+            String keyword,
+            int page,
+            int size,
+            String sortBy,
+            String direction) {
 
-        return productRepository.findByNameContainingIgnoreCase(keyword)
-                .stream()
-                .map(product -> ProductResponse.builder()
-                        .id(product.getId())
-                        .name(product.getName())
-                        .description(product.getDescription())
-                        .price(product.getPrice())
-                        .stock(product.getStock())
-                        .imageUrl(product.getImageUrl())
-                        .categoryId(product.getCategory().getId())
-                        .categoryName(product.getCategory().getName())
-                        .build())
-                .toList();
+        Sort sort = direction.equalsIgnoreCase("desc")
+                ? Sort.by(sortBy).descending()
+                : Sort.by(sortBy).ascending();
+
+        Pageable pageable = PageRequest.of(page, size, sort);
+
+        Page<Product> products =
+                productRepository.findByNameContainingIgnoreCase(
+                        keyword,
+                        pageable);
+
+        return products.map(this::mapToResponse);
     }
 }

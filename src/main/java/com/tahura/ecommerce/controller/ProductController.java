@@ -5,7 +5,10 @@ import com.tahura.ecommerce.dto.ProductResponse;
 import com.tahura.ecommerce.service.ProductService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.data.domain.Sort;
 
 import java.util.List;
 
@@ -25,10 +28,24 @@ public class ProductController {
     }
 
     // Get All Products
+    // Get All Products with Pagination
     @GetMapping
-    public List<ProductResponse> getAllProducts() {
+    public ResponseEntity<Page<ProductResponse>> getAllProducts(
 
-        return productService.getAllProducts();
+            @RequestParam(defaultValue = "0") int page,
+
+            @RequestParam(defaultValue = "5") int size,
+
+            @RequestParam(defaultValue = "id") String sortBy,
+
+            @RequestParam(defaultValue = "asc") String direction) {
+
+        return ResponseEntity.ok(
+                productService.getAllProducts(
+                        page,
+                        size,
+                        sortBy,
+                        direction));
     }
 
     // Get Product By ID
@@ -66,9 +83,24 @@ public class ProductController {
 
     // Search Products
     @GetMapping("/search")
-    public List<ProductResponse> searchProducts(
-            @RequestParam String keyword) {
+    public ResponseEntity<Page<ProductResponse>> searchProducts(
 
-        return productService.searchProducts(keyword);
+            @RequestParam String keyword,
+
+            @RequestParam(defaultValue = "0") int page,
+
+            @RequestParam(defaultValue = "5") int size,
+
+            @RequestParam(defaultValue = "id") String sortBy,
+
+            @RequestParam(defaultValue = "asc") String direction) {
+
+        return ResponseEntity.ok(
+                productService.searchProducts(
+                        keyword,
+                        page,
+                        size,
+                        sortBy,
+                        direction));
     }
 }
