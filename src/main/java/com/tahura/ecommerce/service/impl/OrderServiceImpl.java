@@ -8,6 +8,7 @@ import com.tahura.ecommerce.exception.ResourceNotFoundException;
 import com.tahura.ecommerce.repository.*;
 import com.tahura.ecommerce.service.OrderService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -23,6 +24,7 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class OrderServiceImpl implements OrderService {
 
     private final OrderRepository orderRepository;
@@ -55,8 +57,8 @@ public class OrderServiceImpl implements OrderService {
                 .orElseThrow(() ->
                         new ResourceNotFoundException("Cart not found"));
 
-        System.out.println("Cart Found: " + cart.getId());
-        System.out.println("Cart Items Count: " + cart.getCartItems().size());
+        log.info("Cart found with id: {}", cart.getId());
+        log.info("Cart contains {} items", cart.getCartItems().size());
 
         // Check if cart is empty
         if (cart.getCartItems().isEmpty()) {
@@ -76,7 +78,7 @@ public class OrderServiceImpl implements OrderService {
 
             Product product = cartItem.getProduct();
 
-            System.out.println("Processing Product: " + product.getName());
+            log.info("Processing product: {}", product.getName());
 
             if (product.getStock() < cartItem.getQuantity()) {
                 throw new IllegalStateException(
@@ -113,7 +115,7 @@ public class OrderServiceImpl implements OrderService {
         cart.getCartItems().clear();
         cartRepository.save(cart);
 
-        System.out.println("===== ORDER SAVED SUCCESSFULLY =====");
+        log.info("Order {} placed successfully for user {}", order.getId(), user.getEmail());
 
         return mapToOrderResponse(savedOrder);
     }

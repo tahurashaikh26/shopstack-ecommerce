@@ -1,0 +1,52 @@
+services:
+
+  mysql:
+    image: mysql:8.0
+    container_name: ecommerce-mysql
+    restart: always
+
+    environment:
+      MYSQL_DATABASE: ecommerce
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_USER: ecommerce_user
+      MYSQL_PASSWORD: ecommerce_password
+
+    ports:
+      - "3307:3306"
+
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+    networks:
+      - ecommerce-network
+
+
+  ecommerce-app:
+    build: .
+    container_name: ecommerce-app
+    restart: always
+
+    ports:
+      - "8080:8080"
+
+    depends_on:
+      - mysql
+
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/ecommerce
+      SPRING_DATASOURCE_USERNAME: ecommerce_user
+      SPRING_DATASOURCE_PASSWORD: ecommerce_password
+
+      JWT_SECRET: your-super-secret-key-change-this-to-a-long-random-value
+      JWT_EXPIRATION: 86400000
+
+    networks:
+      - ecommerce-network
+
+
+volumes:
+  mysql_data:
+
+
+networks:
+  ecommerce-network:

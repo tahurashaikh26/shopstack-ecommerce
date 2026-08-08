@@ -1,5 +1,6 @@
 package com.tahura.ecommerce.exception;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
@@ -11,6 +12,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 @ControllerAdvice
+@Slf4j
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -25,8 +27,9 @@ public class GlobalExceptionHandler {
             String message = error.getDefaultMessage();
 
             errors.put(fieldName, message);
-
         });
+
+        log.warn("Validation failed: {}", errors);
 
         return new ResponseEntity<>(errors, HttpStatus.BAD_REQUEST);
     }
@@ -36,13 +39,16 @@ public class GlobalExceptionHandler {
     public ResponseEntity<String> handleEmailAlreadyExists(
             EmailAlreadyExistException ex) {
 
-        return new ResponseEntity<>(ex.getMessage(), HttpStatus.CONFLICT);
+        log.warn("Registration failed: {}", ex.getMessage());
 
+        return new ResponseEntity<>(ex.getMessage(), HttpStatus.CONFLICT);
     }
 
     @ExceptionHandler(InvalidCredentialsException.class)
     public ResponseEntity<String> handleInvalidCredentials(
             InvalidCredentialsException ex) {
+
+        log.warn("Login failed: {}", ex.getMessage());
 
         return new ResponseEntity<>(ex.getMessage(), HttpStatus.UNAUTHORIZED);
     }
@@ -51,9 +57,35 @@ public class GlobalExceptionHandler {
     public ResponseEntity<String> handleProductAlreadyExists(
             ProductAlreadyExistsException ex) {
 
+        log.warn("Duplicate product: {}", ex.getMessage());
+
         return new ResponseEntity<>(
                 ex.getMessage(),
                 HttpStatus.CONFLICT
+        );
+
+    }
+
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<String> handleResourceNotFound(
+            ResourceNotFoundException ex) {
+
+        log.error("Resource not found: {}", ex.getMessage());
+
+        return new ResponseEntity<>(
+                ex.getMessage(),
+                HttpStatus.NOT_FOUND
+        );
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<String> handleException(Exception ex) {
+
+        log.error("Unexpected error occurred", ex);
+
+        return new ResponseEntity<>(
+                "Something went wrong. Please try again later.",
+                HttpStatus.INTERNAL_SERVER_ERROR
         );
     }
 

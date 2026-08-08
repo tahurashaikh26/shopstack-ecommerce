@@ -33,11 +33,12 @@ public class SecurityConfig {
 
                         // Public APIs
                         .requestMatchers(
-                                "/",
                                 "/api/users/register",
                                 "/api/users/login",
                                 "/swagger-ui/**",
-                                "/v3/api-docs/**"
+                                "/swagger-ui.html",
+                                "/v3/api-docs/**",
+                                "/actuator/**"
                         ).permitAll()
 
                         // Public Read APIs
